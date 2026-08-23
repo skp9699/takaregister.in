@@ -2,7 +2,7 @@
   "schema": 2,
   "apps": {
     "takaregister-desktop": {
-      "version": "1.0.47",
+      "version": "1.0.51",
       "download_url": "https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/TakaRegisterSetup.exe",
       "whats_new": [
         "Delivery challan, with optional columns and a weight per taka",
@@ -25,7 +25,7 @@
       ]
     },
     "takaregister-mobile": {
-      "version": "1.0.29",
+      "version": "1.0.30",
       "download_url": "https://www.takaregister.in/#taka",
       "whats_new": [
         "A multi-item order sends as one capsule, not an item at a time",
