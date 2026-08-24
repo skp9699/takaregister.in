@@ -13,7 +13,7 @@
       ]
     },
     "takaregister-desktop-win7": {
-      "version": "1.0.36",
+      "version": "1.0.51",
       "download_url": "https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/TakaRegisterSetup-Win7.exe",
       "whats_new": [
         "Yarn Consumption exports to PDF and Excel, summary or detailed",
