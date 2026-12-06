@@ -30,6 +30,10 @@
       --vyora-lite: #6f6ae0;
       --vyora-ink:  #1b1852;
       --vyora-mist: #eeedfb;
+      /* ShadeBook: violet to magenta, as its app icon */
+      --shade:      #6a1b9a;
+      --shade-pink: #ad1457;
+      --shade-ink:  #2a0b3d;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -349,6 +353,25 @@
     .dl-indigo-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.4); }
     .dl-indigo-ghost:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
 
+    /* ShadeBook product — violet to magenta (dark panel), as its app icon */
+    .product.shadebook {
+      background: linear-gradient(150deg, var(--shade-ink) 0%, var(--shade) 55%, var(--shade-pink) 100%);
+      border-color: transparent;
+      color: #fff;
+    }
+    .product.shadebook .product-kicker { color: #f3c6e6; }
+    .product.shadebook .product-name { color: #fff; }
+    .product.shadebook .product-tag  { color: #f3c6e6; }
+    .product.shadebook .product-desc { color: rgba(255,255,255,0.8); }
+    .product.shadebook .dl-note { color: rgba(255,255,255,0.65); }
+    .product.shadebook .product-side { background: rgba(255,255,255,0.06); border-left: 1px solid rgba(255,255,255,0.14); }
+    .product.shadebook .feat-list li { color: rgba(255,255,255,0.88); }
+    .product.shadebook .feat-ic { background: rgba(255,255,255,0.14); }
+    .dl-magenta { background: #fff; color: var(--shade-ink); }
+    .dl-magenta:hover { background: #fbeaf5; }
+    .dl-magenta-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+    .dl-magenta-ghost:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
+
     .product-side h4 {
       font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
       font-weight: 500; margin-bottom: 1.2rem; opacity: 0.75;
@@ -555,6 +578,7 @@
       .product { grid-template-columns: 1fr; }
       .product.taka .product-side { border-left: none; border-top: 1px solid var(--border); }
       .product.vyora .product-side { border-left: none; border-top: 1px solid rgba(255,255,255,0.12); }
+      .product.shadebook .product-side { border-left: none; border-top: 1px solid rgba(255,255,255,0.14); }
     }
 
     @media (max-width: 700px) {
@@ -667,6 +691,7 @@
       </div>
       <div class="hero-meta">
         <span><b>Taka Register</b> · Powerloom mill ERP</span>
+        <span><b>ShadeBook</b> · Yarn dyeing job-work, with full books</span>
         <span><b>Vyora</b> · Your Tally books, on your phone</span>
         <span><b>Offline-first</b> · Your data, your Drive</span>
       </div>
@@ -677,8 +702,8 @@
   <section id="products">
     <div class="products-intro">
       <p class="section-label">Our Products</p>
-      <h2 class="section-title">Two tools, one discipline</h2>
-      <p class="section-text">Different jobs, same promise: purpose-built for the trade, fully usable offline, and backed up only to a Google Drive you control. Use one — or run both together.</p>
+      <h2 class="section-title">Three tools, one discipline</h2>
+      <p class="section-text">Different jobs, same promise: purpose-built for the trade, fully usable offline, and backed up only to a Google Drive you control. Use one — or run them together.</p>
     </div>
 
     <!-- Taka Register -->
@@ -713,6 +738,37 @@
           <li><span class="feat-ic">🎨</span><span><strong>Dyeing</strong> — yarn &amp; fabric dyeing orders, receipts and pending jobs.</span></li>
           <li><span class="feat-ic">📊</span><span><strong>Reports</strong> — yarn consumption, weaver stock and closure wizards.</span></li>
           <li><span class="feat-ic">🔒</span><span><strong>Offline &amp; secure</strong> — local SQLite, optional Google Drive backup.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ShadeBook -->
+    <div class="product shadebook" id="shadebook">
+      <div class="product-info">
+        <p class="product-kicker">by TakaRegister · Yarn dyeing · Windows &amp; Android</p>
+        <h3 class="product-name">ShadeBook</h3>
+        <p class="product-tag">The office of a job-work yarn dyeing unit.</p>
+        <p class="product-desc">Built for dyers who colour yarn for parties on job-work. Take grey yarn in against the party's challan, track every lot through dyeing and coning, and bill it at your rate card: a base rate per quality, a colour charge per shade and the coning extra. GST invoices, party stock statements and full double-entry books are in the same app, so there is no Tally to keep in step. Owners and masters see stock, orders and outstanding on the phone, and send receipts and inwards back to the PC.</p>
+        <div class="dl-row">
+          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/ShadeBookSetup.exe" class="dl-btn dl-magenta" download rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="dl-label">Windows 10 &amp; 11<span class="dl-sub">Recommended</span></span>
+          </a>
+          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/ShadeBook-mobile.apk" class="dl-btn dl-magenta-ghost js-apk" data-apk-name="ShadeBook" download rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+            <span class="dl-label">Android<span class="dl-sub">APK download</span></span>
+          </a>
+        </div>
+        <p class="dl-note">The Windows PC holds the books; any number of phones for owners and masters.</p>
+      </div>
+      <div class="product-side">
+        <h4>What it handles</h4>
+        <ul class="feat-list">
+          <li><span class="feat-ic">🧶</span><span><strong>Grey inward &amp; lots</strong> — party challans, bags and cones, weighed kg, lot by lot.</span></li>
+          <li><span class="feat-ic">🎨</span><span><strong>Shades &amp; rate card</strong> — base rate per quality, colour charge per shade, coning extra.</span></li>
+          <li><span class="feat-ic">⚖️</span><span><strong>Wastage</strong> — grey sent against dyed returned, per quality and party.</span></li>
+          <li><span class="feat-ic">🧾</span><span><strong>GST &amp; books</strong> — invoices, GSTR-1 and 3B, ledgers and trial balance.</span></li>
+          <li><span class="feat-ic">🔒</span><span><strong>Offline &amp; secure</strong> — data on your PC, backed up to your Google Drive.</span></li>
         </ul>
       </div>
     </div>
@@ -971,7 +1027,7 @@
 
   <!-- FOOTER -->
   <footer>
-    <p>Copyright &copy; 2026 TakaRegister — All Rights Reserved &nbsp;|&nbsp; Taka Register &amp; Vyora &nbsp;|&nbsp; <a href="#privacy">Privacy Policy</a> &nbsp;|&nbsp; Bhiwandi, Maharashtra, India</p>
+    <p>Copyright &copy; 2026 TakaRegister — All Rights Reserved &nbsp;|&nbsp; Taka Register, ShadeBook &amp; Vyora &nbsp;|&nbsp; <a href="#privacy">Privacy Policy</a> &nbsp;|&nbsp; Bhiwandi, Maharashtra, India</p>
   </footer>
 
   <script>
