@@ -34,6 +34,17 @@
         "Put a PO number on an order from the phone"
       ]
     },
+    "shadebook-desktop": {
+      "version": "0.5.3",
+      "download_url": "https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/ShadeBook_Setup.exe",
+      "whats_new": [
+        "Licence: ShadeBook now has its own keys (SB-...); the licence server knows a ShadeBook PC from a TakaRegister one",
+        "Phones: each person has a name and a 4-digit PIN in Masters > Phones (no e-mail); the phone asks who is using it, and the PC checks who sent each receipt, inward or order",
+        "The phone can open and share each bill's PDF -- the PC's own Adeshwar-layout copy, carried with every backup",
+        "Party stock statements and account statements as PDF, picture or WhatsApp text, to one party or all",
+        "Reports: sales register, GSTR-1 (with the portal JSON), GSTR-3B, input tax, TDS by quarter, production, turnover, collections, cash flow -- Excel and PDF"
+      ]
+    },
     "shadebook-mobile": {
       "version": "1.0.2",
       "download_url": "https://www.takaregister.in/#shadebook",
