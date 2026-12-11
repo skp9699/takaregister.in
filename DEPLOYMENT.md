@@ -17,35 +17,18 @@ App *source* lives in separate private repos; only the built binaries are publis
 > Replaces the older per-platform host repo `taka-register` (EXE only), which can be deleted
 > once `takaregister-downloads` is publishing.
 
-### Download links (on the website)
+### Downloads need a Google sign-in (since 11 Dec 2026)
 
-`index.html` points both download buttons at the public downloads repo using the
-`releases/latest/download/<asset>` URL, which always resolves to the newest published release:
+The release files are kept in a private Google Drive folder owned by the business Google
+account, not on GitHub. Every download button opens a dialog (`download-gate.js`): the visitor
+signs in with Google and gives a firm name and mobile number, and is then given that one file.
+`version.json` points every app at `https://www.takaregister.in/#download-<app>`, which opens
+that download's dialog, so in-app updates go through sign-in too.
 
-- Windows: `https://github.com/skp9699/takaregister-downloads/releases/latest/download/TakaRegisterSetup.exe`
-- Android: `https://github.com/skp9699/takaregister-downloads/releases/latest/download/TakaRegister-mobile.apk`
+**Releasing a build:** in the Drive folder, open the file's menu, choose **Manage versions**, then
+**Upload new version** (keeps the file's id and name). Then bump `version.json` as below.
 
-> The downloads repo **must be public**, otherwise these URLs return 404 for anonymous visitors.
-
-### Android downloads go through the website
-
-A plain tap on an Android release link stalls at 100% on Chrome. The link is cross-origin, so the
-`download` attribute is ignored; the tap becomes a navigation to a freshly signed asset URL served as
-`application/vnd.android.package-archive`, and Chrome fails handing the finished file to the package
-installer. Saving the link directly ("Download link") skips that handoff and works every time.
-
-So on touch devices `index.html` intercepts taps on the two `.js-apk` buttons and shows a dialog asking
-the user to press and hold. Desktop is untouched, and with JS off the anchors behave as before.
-
-For the same reason, the **mobile** entries in `version.json` point `download_url` at the product
-section on the website (`#taka`, `#vyora`) rather than straight at the APK — the in-app update popup
-hands its URL to a browser with no page of ours in between, so routing it through the site is the only
-way it reaches that dialog. Desktop entries still link directly to the `.exe`, which downloads fine.
-
-Anchor targets carry `scroll-margin-top` so the fixed 64px nav doesn't cover them; keep the two in step.
-
-> A real fix would serve the APK from our own origin as `application/octet-stream` (a Worker or a host
-> that allows custom headers). Until then the dialog is the workaround.
+The `takaregister-downloads` GitHub repo is private and no longer serves customers.
 
 ### In-app update check
 
