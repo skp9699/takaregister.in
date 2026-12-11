@@ -1,0 +1,204 @@
+/* Download gate.
+
+   Every download button carries data-app (the key the Apps Script knows it
+   by) and no file link. A tap opens a dialog: sign in with Google, give the
+   firm name and mobile once, and the script shares that one file with that
+   Google account and hands back its link. See deploy/download-gate/. */
+(function () {
+  // Filled in once the Google side is set up (deploy/download-gate/SETUP.md).
+  var CLIENT_ID  = '644449411520-hvvq7a869lnahbgcmrq9o0g116nb3srk.apps.googleusercontent.com';
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyM6KYpudgmvTaV8jGxJT5k_cGGEfk94e1AVz-B3R0wd0PvC-gmXPMXC-wGJg1EhiMh/exec';
+
+  var isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var overlay, body, lastFocus, current;
+  var credential = null, who = null, gsiReady = false;
+
+  function el(html) {
+    var d = document.createElement('div');
+    d.innerHTML = html;
+    return d.firstChild;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function payloadOf(jwt) {
+    try {
+      var b = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(decodeURIComponent(escape(atob(b))));
+    } catch (e) { return null; }
+  }
+  function fresh() {
+    return credential && who && who.exp * 1000 > Date.now() + 60 * 1000;
+  }
+
+  function build() {
+    overlay = el('<div class="apkm-overlay"><div class="apkm dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title"></div></div>');
+    document.body.appendChild(overlay);
+    body = overlay.firstChild;
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay || (e.target.hasAttribute && e.target.hasAttribute('data-close'))) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+    });
+  }
+
+  function open(anchor) {
+    if (!overlay) build();
+    current = {
+      app: anchor.getAttribute('data-app'),
+      name: anchor.getAttribute('data-name') || 'the app',
+      apk: anchor.hasAttribute('data-apk')
+    };
+    lastFocus = document.activeElement;
+    overlay.classList.add('open');
+    if (fresh()) details(); else signIn();
+  }
+
+  function close() {
+    overlay.classList.remove('open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function frame(inner) {
+    body.innerHTML =
+      '<div class="apkm-title" id="dlg-title">Download ' + esc(current.name) + '</div>' + inner;
+  }
+
+  /* Step 1 — Google sign-in */
+  function signIn(msg) {
+    frame(
+      (msg ? '<p class="dlg-err">' + esc(msg) + '</p>' : '') +
+      '<p class="dlg-text">Sign in with your Google account to download.</p>' +
+      '<div class="dlg-gsi" id="dlg-gsi"><p class="dlg-text dlg-muted">Loading Google sign-in…</p></div>' +
+      '<p class="dlg-fine">We record your Google email, name, firm name and mobile number to register your licence and contact you about the app. See our <a href="#privacy" data-close>Privacy Policy</a>.</p>' +
+      '<div class="apkm-actions"><button type="button" class="apkm-btn" data-close>Cancel</button></div>'
+    );
+    whenGsi(function () {
+      var box = document.getElementById('dlg-gsi');
+      if (!box) return;
+      box.innerHTML = '';
+      google.accounts.id.renderButton(box, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'rectangular', width: 280 });
+    });
+  }
+
+  function whenGsi(fn) {
+    if (gsiReady) return fn();
+    var tries = 0;
+    (function wait() {
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, auto_select: false, cancel_on_tap_outside: false });
+        gsiReady = true;
+        return fn();
+      }
+      if (++tries > 100) {
+        var box = document.getElementById('dlg-gsi');
+        if (box) box.innerHTML = '<p class="dlg-err">Google sign-in did not load. Check your internet connection and try again.</p>';
+        return;
+      }
+      setTimeout(wait, 100);
+    })();
+  }
+
+  function onCredential(resp) {
+    var p = payloadOf(resp.credential);
+    if (!p || !p.email) return signIn('Sign-in did not complete. Please try again.');
+    credential = resp.credential;
+    who = { email: p.email, name: p.name || '', exp: p.exp || 0 };
+    if (overlay && overlay.classList.contains('open')) details();
+  }
+
+  /* Step 2 — firm and mobile, remembered on this browser */
+  function details(msg) {
+    var firm = localStorage.getItem('dl_firm') || '';
+    var mobile = localStorage.getItem('dl_mobile') || '';
+    frame(
+      (msg ? '<p class="dlg-err">' + esc(msg) + '</p>' : '') +
+      '<p class="dlg-text">Signed in as <strong>' + esc(who.email) + '</strong> · <a href="#" data-switch>use another account</a></p>' +
+      '<form class="dlg-form" novalidate>' +
+        '<label>Firm name<input name="firm" autocomplete="organization" maxlength="100" required value="' + esc(firm) + '"></label>' +
+        '<label>Mobile number<input name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required value="' + esc(mobile) + '"></label>' +
+        '<div class="apkm-actions">' +
+          '<button type="button" class="apkm-btn" data-close>Cancel</button>' +
+          '<button type="submit" class="apkm-btn dlg-go">Get download</button>' +
+        '</div>' +
+      '</form>'
+    );
+    body.querySelector('[data-switch]').addEventListener('click', function (e) {
+      e.preventDefault();
+      credential = null; who = null;
+      if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+      signIn();
+    });
+    var form = body.querySelector('form');
+    (firm ? form.mobile : form.firm).focus();
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = form.firm.value.trim(), m = form.mobile.value.trim();
+      if (!f) return details('Please enter your firm name.');
+      if (m.replace(/\D/g, '').length < 10) return details('Please enter a 10-digit mobile number.');
+      localStorage.setItem('dl_firm', f);
+      localStorage.setItem('dl_mobile', m);
+      request(f, m);
+    });
+  }
+
+  /* Step 3 — ask the script, then show the file */
+  function request(firm, mobile) {
+    if (!fresh()) return signIn('Your sign-in has expired. Please sign in again.');
+    frame('<p class="dlg-text">Preparing your download…</p>');
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      // text/plain keeps this a simple request: Apps Script answers no preflight.
+      body: JSON.stringify({ credential: credential, app: current.app, firm: firm, mobile: mobile, ua: navigator.userAgent })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.ok) return ready(res);
+        if (res.signIn) { credential = null; who = null; return signIn(res.error); }
+        details(res.error || 'Something went wrong. Please try again.');
+      })
+      .catch(function () { details('Could not reach the download server. Check your internet connection and try again.'); });
+  }
+
+  function ready(res) {
+    var steps = current.apk && isTouch
+      ? '<ol class="apkm-steps"><li>Press and hold the link below</li><li>Choose <strong>Download link</strong></li></ol>'
+      : '';
+    frame(
+      steps +
+      '<div class="apkm-drop"><a class="apkm-link" href="' + esc(res.url) + '" rel="noopener">' + esc(res.file) + '</a></div>' +
+      '<p class="dlg-fine">The link works for <strong>' + esc(res.email) + '</strong> for the next 24 hours. ' +
+      'If Google says “You need access”, switch to this account in your browser and open the link again.</p>' +
+      '<div class="apkm-actions"><button type="button" class="apkm-btn" data-close>Close</button></div>'
+    );
+    var link = body.querySelector('.apkm-link');
+    if (current.apk && isTouch) {
+      // A plain tap on an APK stalls at 100% on Android Chrome; the hold menu works.
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var s = body.querySelector('.apkm-steps');
+        s.classList.remove('nudge'); void s.offsetWidth; s.classList.add('nudge');
+      });
+    }
+    link.focus();
+  }
+
+  document.querySelectorAll('a.js-dl').forEach(function (anchor) {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      open(anchor);
+    });
+  });
+  // An in-app update lands on #download-<app>: open that download straight away.
+  var m = /^#download-([a-z0-9-]+)$/.exec(location.hash);
+  if (m) {
+    var a = document.querySelector('a.js-dl[data-app="' + m[1] + '"]');
+    if (a) {
+      a.scrollIntoView({ block: 'center' });
+      open(a);
+    }
+  }
+})();

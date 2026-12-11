@@ -654,6 +654,20 @@
       padding: 11px 14px; border-radius: 4px; cursor: pointer;
       border: 1px solid var(--border); background: transparent; color: var(--navy);
     }
+    /* Download gate dialog — reuses the .apkm dialog above. */
+    .dlg-text  { font-size: 0.93rem; color: var(--navy); line-height: 1.55; margin-bottom: 14px; word-break: break-word; }
+    .dlg-muted { color: var(--muted); }
+    .dlg-fine  { font-size: 0.8rem; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+    .dlg-fine a, .dlg-text a { color: var(--vyora); }
+    .dlg-err   { font-size: 0.88rem; color: #b3261e; background: #fdecea; border-radius: 4px; padding: 8px 10px; margin-bottom: 12px; }
+    .dlg-gsi   { display: flex; justify-content: center; min-height: 44px; margin-bottom: 14px; }
+    .dlg-form label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--navy); margin-bottom: 12px; }
+    .dlg-form input {
+      display: block; width: 100%; margin-top: 5px; font: inherit; font-size: 0.95rem;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 4px; color: var(--navy);
+    }
+    .dlg-form input:focus { outline: 2px solid var(--navy); outline-offset: 0; }
+    .apkm-btn.dlg-go { background: var(--navy); border-color: var(--navy); color: #fff; }
   </style>
 </head>
 <body>
@@ -714,15 +728,15 @@
         <p class="product-tag">The office that runs your powerloom mill.</p>
         <p class="product-desc">Streamline textile manufacturing with a comprehensive ERP platform — built for powerloom weaving operations across Bhiwandi, Ichalkaranji and Erode. Monitor loom-wise production, manage yarn from purchase to dyeing and twisting, track fabric at processors, and pull the reports that keep the mill honest. The mobile app lets you view the same books and submit new orders on the go.</p>
         <div class="dl-row">
-          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/TakaRegisterSetup.exe" class="dl-btn dl-gold" download rel="noopener">
+          <a href="#taka" class="dl-btn dl-gold js-dl" data-app="taka-win" data-name="Taka Register for Windows 10 &amp; 11">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span class="dl-label">Windows 10 &amp; 11<span class="dl-sub">Recommended</span></span>
           </a>
-          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/TakaRegisterSetup-Win7.exe" class="dl-btn dl-navy-ghost" download rel="noopener">
+          <a href="#taka" class="dl-btn dl-navy-ghost js-dl" data-app="taka-win7" data-name="Taka Register for Windows 7, 8 &amp; 8.1">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span class="dl-label">Windows 7, 8 &amp; 8.1<span class="dl-sub">Legacy build</span></span>
           </a>
-          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/TakaRegister-mobile.apk" class="dl-btn dl-navy-ghost js-apk" data-apk-name="Taka Register" download rel="noopener">
+          <a href="#taka" class="dl-btn dl-navy-ghost js-dl" data-app="taka-android" data-name="Taka Register for Android" data-apk>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
             <span class="dl-label">Android<span class="dl-sub">APK download</span></span>
           </a>
@@ -750,11 +764,11 @@
         <p class="product-tag">The office of a job-work yarn dyeing unit.</p>
         <p class="product-desc">Built for dyers who colour yarn for parties on job-work. Take grey yarn in against the party's challan, track every lot through dyeing and coning, and bill it at your rate card: a base rate per quality, a colour charge per shade and the coning extra. GST invoices, party stock statements and full double-entry books are in the same app, so there is no Tally to keep in step. Owners and masters see stock, orders and outstanding on the phone, and send receipts and inwards back to the PC.</p>
         <div class="dl-row">
-          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/ShadeBook_Setup.exe" class="dl-btn dl-magenta" download rel="noopener">
+          <a href="#shadebook" class="dl-btn dl-magenta js-dl" data-app="shadebook-win" data-name="ShadeBook for Windows 10 &amp; 11">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span class="dl-label">Windows 10 &amp; 11<span class="dl-sub">Recommended</span></span>
           </a>
-          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/ShadeBook-mobile.apk" class="dl-btn dl-magenta-ghost js-apk" data-apk-name="ShadeBook" download rel="noopener">
+          <a href="#shadebook" class="dl-btn dl-magenta-ghost js-dl" data-app="shadebook-android" data-name="ShadeBook for Android" data-apk>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
             <span class="dl-label">Android<span class="dl-sub">APK download</span></span>
           </a>
@@ -781,15 +795,15 @@
         <p class="product-tag">Your Tally books, on your phone.</p>
         <p class="product-desc">A lightweight desktop agent quietly mirrors your Tally company data to your own Google Drive. The Vyora app is a fast, read-only window into those books — open party ledgers, check item stock and browse registers from anywhere, even away from the office. No exports, no emailing screenshots.</p>
         <div class="dl-row">
-          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/Vyora.exe" class="dl-btn dl-white" download rel="noopener">
+          <a href="#vyora" class="dl-btn dl-white js-dl" data-app="vyora-win" data-name="Vyora for Windows 10 &amp; 11">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span class="dl-label">Windows 10 &amp; 11<span class="dl-sub">Sync agent · recommended</span></span>
           </a>
-          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/Vyora-Win7-Setup.exe" class="dl-btn dl-indigo-ghost" download rel="noopener">
+          <a href="#vyora" class="dl-btn dl-indigo-ghost js-dl" data-app="vyora-win7" data-name="Vyora for Windows 7, 8 &amp; 8.1">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span class="dl-label">Windows 7, 8 &amp; 8.1<span class="dl-sub">Sync agent · legacy build</span></span>
           </a>
-          <a href="https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/app-release.apk" class="dl-btn dl-indigo-ghost js-apk" data-apk-name="Vyora" download rel="noopener">
+          <a href="#vyora" class="dl-btn dl-indigo-ghost js-dl" data-app="vyora-android" data-name="Vyora for Android" data-apk>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
             <span class="dl-label">Android<span class="dl-sub">APK download</span></span>
           </a>
@@ -885,7 +899,7 @@
   <section id="privacy">
     <p class="section-label">Legal</p>
     <h2 class="section-title">Privacy Policy</h2>
-    <span class="policy-updated">Last updated: July 2026</span>
+    <span class="policy-updated">Last updated: December 2026</span>
 
     <div class="accordion" style="max-width:780px;margin-top:1.5rem;">
 
@@ -902,6 +916,7 @@
             <p>TakaRegister makes two applications — <strong>Taka Register</strong> and <strong>Vyora</strong>. Both store your business data locally on your device; we do not run our own database of your books. The data involved:</p>
             <ul>
               <li><strong>Google Account Data:</strong> If you enable Google Drive sync/backup, we request access only to your Google Drive to store and retrieve the files these apps create. We do not read, modify, or share any other Google account data.</li>
+              <li><strong>Downloads:</strong> To download an app you sign in with Google and give your firm name and mobile number. We keep your Google email and name, the firm name, mobile number, the app downloaded, the time and your browser type, to register licences and to contact you about the app. Your Google account is given access to the one file you asked for, for 24 hours. We do not share these details with anyone.</li>
               <li><strong>Taka Register — Local Business Data:</strong> All mill operational data (weavers, purchases, production records) is stored in a local SQLite database on your machine.</li>
               <li><strong>Vyora — Tally Data:</strong> A desktop agent copies your Tally company data into your own Google Drive so the Vyora app can display it. This data flows between your PC, your Drive, and your phone — it is not sent to TakaRegister.</li>
               <li><strong>Vyora — Device Licensing:</strong> To manage per-seat licensing, Vyora sends your account email and a device identifier to our licensing service (hosted on Google) when you activate a device. This is used only to count and manage licensed devices.</li>
@@ -1049,90 +1064,8 @@
       }
     }
 
-    /* Android APK downloads.
-
-       A plain tap on a touch device navigates to the GitHub asset, which
-       redirects to a freshly signed URL served as
-       application/vnd.android.package-archive. Chrome transfers every byte,
-       then stalls trying to hand the APK to the package installer — the
-       download sits at 100% and quietly fails. Saving the link directly
-       ("Download link") skips that handoff and works every time.
-
-       So on touch devices we intercept the tap and put the same link in a
-       dialog for the user to press and hold. Desktop is left alone, and with
-       JS off the anchor behaves exactly as before. */
-    (function () {
-      var isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      if (!isTouch) return;
-
-      var overlay, link, steps, title, lastFocus;
-
-      function build() {
-        overlay = document.createElement('div');
-        overlay.className = 'apkm-overlay';
-        overlay.innerHTML =
-          '<div class="apkm" role="dialog" aria-modal="true" aria-labelledby="apkm-title">' +
-            '<div class="apkm-title" id="apkm-title"></div>' +
-            '<ol class="apkm-steps">' +
-              '<li>Press and hold the link below</li>' +
-              '<li>Choose <strong>Download link</strong></li>' +
-            '</ol>' +
-            '<div class="apkm-drop">' +
-              '<a class="apkm-link" href="#"></a>' +
-            '</div>' +
-            '<div class="apkm-actions">' +
-              '<button type="button" class="apkm-btn" data-close>Close</button>' +
-            '</div>' +
-          '</div>';
-
-        document.body.appendChild(overlay);
-        title = overlay.querySelector('.apkm-title');
-        link  = overlay.querySelector('.apkm-link');
-        steps = overlay.querySelector('.apkm-steps');
-
-        overlay.addEventListener('click', function (e) {
-          if (e.target === overlay || e.target.hasAttribute('data-close')) close();
-        });
-
-        /* Tapping this link would repeat the download that just failed, so
-           swallow the tap and draw the eye to the instruction instead.
-           Press-and-hold fires contextmenu, not click, and is unaffected. */
-        link.addEventListener('click', function (e) {
-          e.preventDefault();
-          steps.classList.remove('nudge');
-          void steps.offsetWidth;
-          steps.classList.add('nudge');
-        });
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && overlay.classList.contains('open')) close();
-        });
-      }
-
-      function open(anchor) {
-        if (!overlay) build();
-
-        var name = anchor.getAttribute('data-apk-name') || 'the app';
-        title.textContent = 'Downloading ' + name + ' for Android';
-        link.href = anchor.href;
-        link.textContent = anchor.href.split('/').pop();
-
-        lastFocus = document.activeElement;
-        overlay.classList.add('open');
-        link.focus();
-      }
-
-      function close() {
-        overlay.classList.remove('open');
-        if (lastFocus && lastFocus.focus) lastFocus.focus();
-      }
-
-      document.querySelectorAll('a.js-apk').forEach(function (anchor) {
-        anchor.addEventListener('click', function (e) {
-          e.preventDefault();
-          open(anchor);
-        });
-      });
-    })();
   </script>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <script src="/download-gate.js" defer></script>
 </body>
 </html>

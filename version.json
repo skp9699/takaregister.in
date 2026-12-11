@@ -3,7 +3,7 @@
   "apps": {
     "takaregister-desktop": {
       "version": "1.0.51",
-      "download_url": "https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/TakaRegisterSetup.exe",
+      "download_url": "https://www.takaregister.in/#download-taka-win",
       "whats_new": [
         "Delivery challan, with optional columns and a weight per taka",
         "An order number on the challan carries onto the linked bill",
@@ -14,7 +14,7 @@
     },
     "takaregister-desktop-win7": {
       "version": "1.0.51",
-      "download_url": "https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/TakaRegisterSetup-Win7.exe",
+      "download_url": "https://www.takaregister.in/#download-taka-win7",
       "whats_new": [
         "Yarn Consumption exports to PDF and Excel, summary or detailed",
         "Click a yarn in Yarn Consumption to see the ledger behind it",
@@ -26,7 +26,7 @@
     },
     "takaregister-mobile": {
       "version": "1.0.30",
-      "download_url": "https://www.takaregister.in/#taka",
+      "download_url": "https://www.takaregister.in/#download-taka-android",
       "whats_new": [
         "A multi-item order sends as one capsule, not an item at a time",
         "Everything queued is sent, in the order it was queued",
@@ -36,7 +36,7 @@
     },
     "shadebook-desktop": {
       "version": "0.5.3",
-      "download_url": "https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/ShadeBook_Setup.exe",
+      "download_url": "https://www.takaregister.in/#download-shadebook-win",
       "whats_new": [
         "Licence: ShadeBook now has its own keys (SB-...); the licence server knows a ShadeBook PC from a TakaRegister one",
         "Phones: each person has a name and a 4-digit PIN in Masters > Phones (no e-mail); the phone asks who is using it, and the PC checks who sent each receipt, inward or order",
@@ -47,7 +47,7 @@
     },
     "shadebook-mobile": {
       "version": "1.0.2",
-      "download_url": "https://www.takaregister.in/#shadebook",
+      "download_url": "https://www.takaregister.in/#download-shadebook-android",
       "whats_new": [
         "Who is using this phone: pick your name and type your PIN (set on the PC in Masters > Phones); a master sees no money",
         "Open and share an invoice's PDF (the PC's own layout)",
@@ -58,14 +58,14 @@
     },
     "vyora-desktop": {
       "version": "2.0.34",
-      "download_url": "https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/Vyora.exe",
+      "download_url": "https://www.takaregister.in/#download-vyora-win",
       "whats_new": [
         "Each party's saved address and default credit period now sync to the phone, so they show on the ledger in the Vyora app"
       ]
     },
     "vyora-desktop-win7": {
       "version": "2.0.51",
-      "download_url": "https://github.com/skp9699/takaregister-downloads/releases/download/vLatest/Vyora-Win7-Setup.exe",
+      "download_url": "https://www.takaregister.in/#download-vyora-win7",
       "whats_new": [
         "Vyora Sync now installs as a proper application — one setup file, and nothing loose to copy out by mistake",
         "Installs alongside the ordinary build rather than over it; your settings, sync state and Google sign-in are shared and untouched",
@@ -74,7 +74,7 @@
     },
     "vyora-mobile": {
       "version": "2.0.51",
-      "download_url": "https://www.takaregister.in/#vyora",
+      "download_url": "https://www.takaregister.in/#download-vyora-android",
       "whats_new": [
         "A party's ledger loads every bill, not the first 40",
         "Selected bills print as one PDF",
