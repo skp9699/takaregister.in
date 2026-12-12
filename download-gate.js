@@ -1,9 +1,10 @@
 /* Download gate.
 
    Every download button carries data-app (the key the Apps Script knows it
-   by) and no file link. A tap opens a dialog: sign in with Google, give the
-   firm name and mobile once, and the script shares that one file with that
-   Google account and hands back its link. See deploy/download-gate/. */
+   by) and no file link. A tap opens a dialog: sign in with Google, and the
+   script shares that one Drive file with that Google account for 24 hours
+   and hands back its link. Firm name and mobile are optional, asked under
+   the link. The script itself lives in its Apps Script project, not here. */
 (function () {
   // Filled in once the Google side is set up (deploy/download-gate/SETUP.md).
   var CLIENT_ID  = '644449411520-hvvq7a869lnahbgcmrq9o0g116nb3srk.apps.googleusercontent.com';
@@ -99,8 +100,7 @@
     if (!overlay) build();
     current = {
       app: anchor.getAttribute('data-app'),
-      name: anchor.getAttribute('data-name') || 'the app',
-      apk: anchor.hasAttribute('data-apk')
+      name: anchor.getAttribute('data-name') || 'the app'
     };
     lastFocus = document.activeElement;
     overlay.classList.add('open');
@@ -157,20 +157,26 @@
     if (overlay && overlay.classList.contains('open')) request(localStorage.getItem('dl_firm') || '', localStorage.getItem('dl_mobile') || '');
   }
 
-  /* Step 2 — firm and mobile, remembered on this browser */
-  function details(msg, typedFirm, typedMobile) {
-    // After an error, keep what was just typed rather than the saved values.
+  /* A refused or failed request: say why and offer another try. The
+     number is optional, so the firm and mobile boxes come back only when
+     the download script itself asks for them (a deployment of it older
+     than the optional number still does). Neither is required here: the
+     script's own answer says what is missing. */
+  function problem(msg, typedFirm, typedMobile) {
+    var ask = /firm|mobile|number/i.test(msg);
     var firm = typedFirm != null ? typedFirm : (localStorage.getItem('dl_firm') || '');
     var mobile = typedMobile != null ? typedMobile : (localStorage.getItem('dl_mobile') || '');
     frame(
-      (msg ? '<p class="dlg-err">' + esc(msg) + '</p>' : '') +
-      '<p class="dlg-text">Signed in as <strong>' + esc(who.email) + '</strong> · <a href="#" data-switch>use another account</a></p>' +
+      '<p class="dlg-err">' + esc(msg) + '</p>' +
+      '<p class="dlg-text">Signed in as <strong>' + esc(who ? who.email : '') + '</strong> · <a href="#" data-switch>use another account</a></p>' +
       '<form class="dlg-form" novalidate>' +
-        '<label>Firm name<input name="firm" autocomplete="organization" maxlength="100" required value="' + esc(firm) + '"></label>' +
-        '<label>Mobile number<input name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required value="' + esc(mobile) + '"></label>' +
+        (ask
+          ? '<label>Firm name<input name="firm" autocomplete="organization" maxlength="100" value="' + esc(firm) + '"></label>' +
+            '<label>Mobile number<input name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" value="' + esc(mobile) + '"></label>'
+          : '') +
         '<div class="apkm-actions">' +
-          '<button type="button" class="apkm-btn" data-close>Cancel</button>' +
-          '<button type="submit" class="apkm-btn dlg-go">Get download</button>' +
+          '<button type="button" class="apkm-btn" data-close>Close</button>' +
+          '<button type="submit" class="apkm-btn dlg-go">Try again</button>' +
         '</div>' +
       '</form>'
     );
@@ -181,7 +187,6 @@
       signIn();
     });
     var form = body.querySelector('form');
-    (firm ? form.mobile : form.firm).focus();
     // An error belongs to the press that caused it: gone once they type.
     form.addEventListener('input', function () {
       var err = body.querySelector('.dlg-err');
@@ -189,13 +194,14 @@
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!ask) return request(localStorage.getItem('dl_firm') || '', localStorage.getItem('dl_mobile') || '');
       var f = form.firm.value.trim(), m = form.mobile.value.trim();
-      if (!f) return details('Please enter your firm name.', f, m);
-      if (m.replace(/\D/g, '').length < 10) return details('Please enter a 10-digit mobile number.', f, m);
+      if (m && m.replace(/\D/g, '').length < 10) return problem('Please enter a 10-digit mobile number.', f, m);
       localStorage.setItem('dl_firm', f);
       localStorage.setItem('dl_mobile', m);
       request(f, m);
     });
+    (ask ? (firm ? form.mobile : form.firm) : form.querySelector('.dlg-go')).focus();
   }
 
   /* Step 3 — ask the script, then show the file */
@@ -211,9 +217,9 @@
       .then(function (res) {
         if (res.ok) return ready(res);
         if (res.signIn) { forget(); return signIn(res.error); }
-        details(res.error || 'Something went wrong. Please try again.');
+        problem(res.error || 'Something went wrong. Please try again.');
       })
-      .catch(function () { details('Could not reach the download server. Check your internet connection and try again.'); });
+      .catch(function () { problem('Could not reach the download server. Check your internet connection and try again.'); });
   }
 
   /* Drive's own download address, opened as the signed-in account
@@ -232,12 +238,19 @@
 
   function ready(res) {
     var url = directLink(res.url, res.email);
-    var steps = current.apk && isTouch
-      ? '<ol class="apkm-steps"><li>Press and hold the link below</li><li>Choose <strong>Download link</strong></li></ol>'
-      : '';
+    // Drive puts its warning page in front of a program (and of anything
+    // over 100 MB): say so, or "can't scan for viruses" reads as a fault.
+    var steps =
+      '<ol class="apkm-steps">' +
+        // One span per step: each li is a flex row, and bare text beside
+        // <strong> would split into two columns.
+        '<li><span>' + (isTouch ? 'Tap' : 'Click') + ' the link below</span></li>' +
+        '<li><span>If Google says it can’t scan the file for viruses, press <strong>Download anyway</strong></span></li>' +
+      '</ol>';
     frame(
       steps +
-      '<div class="apkm-drop"><a class="apkm-link" href="' + esc(url) + '" rel="noopener">' + esc(res.file) + '</a></div>' +
+      // A new tab keeps this dialog, and the number form under it, open.
+      '<div class="apkm-drop"><a class="apkm-link" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(res.file) + '</a></div>' +
       '<p class="dlg-fine">The link works for <strong>' + esc(res.email) + '</strong> for the next 24 hours. ' +
       'If Google says “You need access”, switch to this account in your browser and open the link again.</p>' +
       '<form class="dlg-form dlg-contact" novalidate>' +
@@ -279,19 +292,11 @@
         });
     });
     var link = body.querySelector('.apkm-link');
-    if (current.apk && isTouch) {
-      // A plain tap on an APK stalls at 100% on Android Chrome; the hold menu works.
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
-        var s = body.querySelector('.apkm-steps');
-        s.classList.remove('nudge'); void s.offsetWidth; s.classList.add('nudge');
-      });
-    } else {
-      // "Save link as" saves Drive's warning page, not the program, as
-      // "download.html": the link is for clicking only. Phones keep the
-      // hold menu, which the APK steps above rely on.
-      link.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    }
+    // "Save link as" on a PC, and a phone's press-and-hold "Download link",
+    // fetch the address without opening it, so they save Drive's warning
+    // page (a few KB of HTML, named "download") instead of the file. The
+    // link is for tapping or clicking only.
+    link.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     link.focus();
   }
 
