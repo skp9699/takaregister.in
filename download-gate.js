@@ -104,7 +104,7 @@
     };
     lastFocus = document.activeElement;
     overlay.classList.add('open');
-    if (fresh()) details(); else signIn();
+    if (fresh()) request(localStorage.getItem('dl_firm') || '', localStorage.getItem('dl_mobile') || ''); else signIn();
   }
 
   function close() {
@@ -123,7 +123,7 @@
       (msg ? '<p class="dlg-err">' + esc(msg) + '</p>' : '') +
       '<p class="dlg-text">Sign in with your Google account to download.</p>' +
       '<div class="dlg-gsi" id="dlg-gsi"><p class="dlg-text dlg-muted">Loading Google sign-in…</p></div>' +
-      '<p class="dlg-fine">We record your Google email, name, firm name and mobile number to register your licence and contact you about the app. See our <a href="#privacy" data-close>Privacy Policy</a>.</p>' +
+      '<p class="dlg-fine">We record your Google email and name, and your firm name and mobile number if you leave them, to register your licence and contact you about the app. See our <a href="#privacy" data-close>Privacy Policy</a>.</p>' +
       '<div class="apkm-actions"><button type="button" class="apkm-btn" data-close>Cancel</button></div>'
     );
     whenGsi(function () {
@@ -154,7 +154,7 @@
 
   function onCredential(resp) {
     if (!remember(resp.credential)) return signIn('Sign-in did not complete. Please try again.');
-    if (overlay && overlay.classList.contains('open')) details();
+    if (overlay && overlay.classList.contains('open')) request(localStorage.getItem('dl_firm') || '', localStorage.getItem('dl_mobile') || '');
   }
 
   /* Step 2 — firm and mobile, remembered on this browser */
@@ -241,8 +241,44 @@
       '<div class="apkm-drop"><a class="apkm-link" href="' + esc(url) + '" rel="noopener">' + esc(res.file) + '</a></div>' +
       '<p class="dlg-fine">The link works for <strong>' + esc(res.email) + '</strong> for the next 24 hours. ' +
       'If Google says “You need access”, switch to this account in your browser and open the link again.</p>' +
-      '<div class="apkm-actions"><button type="button" class="apkm-btn" data-close>Close</button></div>'
+      '<form class="dlg-form dlg-contact" novalidate>' +
+        '<p class="dlg-text"><strong>Leave your number for setup help</strong> (optional)</p>' +
+        '<label>Firm name<input name="firm" autocomplete="organization" maxlength="100" value="' + esc(localStorage.getItem('dl_firm') || '') + '"></label>' +
+        '<label>Mobile number<input name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" value="' + esc(localStorage.getItem('dl_mobile') || '') + '"></label>' +
+        '<div class="apkm-actions">' +
+          '<button type="button" class="apkm-btn" data-close>Close</button>' +
+          '<button type="submit" class="apkm-btn dlg-go">Send number</button>' +
+        '</div>' +
+      '</form>'
     );
+    var form = body.querySelector('.dlg-contact');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = form.firm.value.trim(), m = form.mobile.value.trim();
+      var old = form.querySelector('.dlg-err');
+      if (old) old.remove();
+      if (m.replace(/\D/g, '').length < 10) {
+        form.insertAdjacentHTML('afterbegin', '<p class="dlg-err">Please enter a 10-digit mobile number.</p>');
+        return;
+      }
+      localStorage.setItem('dl_firm', f);
+      localStorage.setItem('dl_mobile', m);
+      form.querySelector('.dlg-go').disabled = true;
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ kind: 'contact', credential: credential, app: current.app, firm: f, mobile: m, ua: navigator.userAgent })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.error || '');
+          form.innerHTML = '<p class="dlg-text">Thank you. We will call you on <strong>' + esc(m) + '</strong> to help with setup.</p>' +
+            '<div class="apkm-actions"><button type="button" class="apkm-btn" data-close>Close</button></div>';
+        })
+        .catch(function (err) {
+          form.querySelector('.dlg-go').disabled = false;
+          form.insertAdjacentHTML('afterbegin', '<p class="dlg-err">' + esc(err.message || 'Could not send. Please try again.') + '</p>');
+        });
+    });
     var link = body.querySelector('.apkm-link');
     if (current.apk && isTouch) {
       // A plain tap on an APK stalls at 100% on Android Chrome; the hold menu works.
