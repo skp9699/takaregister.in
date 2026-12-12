@@ -111,9 +111,10 @@
   }
 
   /* Step 2 — firm and mobile, remembered on this browser */
-  function details(msg) {
-    var firm = localStorage.getItem('dl_firm') || '';
-    var mobile = localStorage.getItem('dl_mobile') || '';
+  function details(msg, typedFirm, typedMobile) {
+    // After an error, keep what was just typed rather than the saved values.
+    var firm = typedFirm != null ? typedFirm : (localStorage.getItem('dl_firm') || '');
+    var mobile = typedMobile != null ? typedMobile : (localStorage.getItem('dl_mobile') || '');
     frame(
       (msg ? '<p class="dlg-err">' + esc(msg) + '</p>' : '') +
       '<p class="dlg-text">Signed in as <strong>' + esc(who.email) + '</strong> · <a href="#" data-switch>use another account</a></p>' +
@@ -134,11 +135,16 @@
     });
     var form = body.querySelector('form');
     (firm ? form.mobile : form.firm).focus();
+    // An error belongs to the press that caused it: gone once they type.
+    form.addEventListener('input', function () {
+      var err = body.querySelector('.dlg-err');
+      if (err) err.remove();
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = form.firm.value.trim(), m = form.mobile.value.trim();
-      if (!f) return details('Please enter your firm name.');
-      if (m.replace(/\D/g, '').length < 10) return details('Please enter a 10-digit mobile number.');
+      if (!f) return details('Please enter your firm name.', f, m);
+      if (m.replace(/\D/g, '').length < 10) return details('Please enter a 10-digit mobile number.', f, m);
       localStorage.setItem('dl_firm', f);
       localStorage.setItem('dl_mobile', m);
       request(f, m);
@@ -163,13 +169,29 @@
       .catch(function () { details('Could not reach the download server. Check your internet connection and try again.'); });
   }
 
+  /* Drive answers a plain download link for a program this big with its
+     "Google Drive can't scan this file for viruses" page; its "Download
+     anyway" button only opens the same link again with confirm=t. Asking
+     for that straight away starts the download. The file stays private,
+     shared with this one account for 24 hours, exactly as before. If Drive
+     ever stops honouring it, the visitor sees that page again -- nothing
+     worse -- so a link we cannot read is handed on as it came. */
+  function directLink(url, email) {
+    var m = /[?&]id=([\w-]+)/.exec(url) || /\/d\/([\w-]+)/.exec(url);
+    if (!m) return url;
+    return 'https://drive.usercontent.google.com/download?id=' + m[1] +
+      '&export=download&confirm=t' +
+      (email ? '&authuser=' + encodeURIComponent(email) : '');
+  }
+
   function ready(res) {
+    var url = directLink(res.url, res.email);
     var steps = current.apk && isTouch
       ? '<ol class="apkm-steps"><li>Press and hold the link below</li><li>Choose <strong>Download link</strong></li></ol>'
       : '';
     frame(
       steps +
-      '<div class="apkm-drop"><a class="apkm-link" href="' + esc(res.url) + '" rel="noopener">' + esc(res.file) + '</a></div>' +
+      '<div class="apkm-drop"><a class="apkm-link" href="' + esc(url) + '" rel="noopener">' + esc(res.file) + '</a></div>' +
       '<p class="dlg-fine">The link works for <strong>' + esc(res.email) + '</strong> for the next 24 hours. ' +
       'If Google says “You need access”, switch to this account in your browser and open the link again.</p>' +
       '<div class="apkm-actions"><button type="button" class="apkm-btn" data-close>Close</button></div>'
