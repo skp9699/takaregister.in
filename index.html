@@ -87,6 +87,40 @@
 
     .nav-links a:hover { color: var(--gold); }
 
+    /* Signed-in account (download-gate.js): the email beside Privacy, a
+       round initial on a phone; opens to Sign out. */
+    .nav-links { align-items: center; }
+    .nav-user { position: relative; }
+    .nav-user[hidden] { display: none; }
+    .nav-user-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px; padding: 4px 12px 4px 4px; cursor: pointer;
+      color: rgba(255,255,255,0.9); font: inherit; font-size: 0.82rem;
+    }
+    .nav-user-btn:hover { border-color: var(--gold); }
+    .nav-user-initial {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: var(--gold); color: var(--navy); font-weight: 700; font-size: 0.78rem;
+    }
+    .nav-user-email { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-user-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 10px);
+      background: #fff; color: var(--navy); border-radius: 8px; min-width: 220px;
+      width: max-content; max-width: calc(100vw - 24px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25); padding: 12px 14px;
+      flex-direction: column; gap: 4px;
+    }
+    .nav-user.open .nav-user-menu { display: flex; }
+    .nav-user-label { font-size: 0.72rem; color: var(--muted); }
+    .nav-user-full { font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+    .nav-links .nav-user-menu a { color: var(--teal); font-size: 0.86rem; }
+    @media (max-width: 860px) {
+      .nav-user-email { display: none; }
+      .nav-user-btn { padding: 3px; }
+    }
+
     /* ── HERO (company / studio level) ── */
     #home {
       min-height: 100vh;
@@ -680,6 +714,16 @@
       <li><a href="#products">Products</a></li>
       <li><a href="#contact">Contact</a></li>
       <li><a href="#privacy">Privacy</a></li>
+      <li class="nav-user" hidden>
+        <button type="button" class="nav-user-btn" aria-haspopup="true">
+          <span class="nav-user-initial"></span><span class="nav-user-email"></span>
+        </button>
+        <div class="nav-user-menu">
+          <span class="nav-user-label">Signed in as</span>
+          <span class="nav-user-full"></span>
+          <a href="#" data-signout>Sign out</a>
+        </div>
+      </li>
     </ul>
   </nav>
 

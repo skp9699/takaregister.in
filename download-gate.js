@@ -11,7 +11,7 @@
 
   var isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   var overlay, body, lastFocus, current;
-  var credential = null, who = null, gsiReady = false;
+  var credential = null, who = null, gsiReady = false, expiryTimer = null;
 
   function el(html) {
     var d = document.createElement('div');
@@ -32,6 +32,56 @@
   function fresh() {
     return credential && who && who.exp * 1000 > Date.now() + 60 * 1000;
   }
+
+  /* The sign-in is remembered on this browser for as long as Google's
+     token lasts (about an hour), so a second download -- or a reload --
+     does not ask again, and the top bar shows who is signed in. */
+  function remember(cred) {
+    var p = payloadOf(cred);
+    if (!p || !p.email) return false;
+    credential = cred;
+    who = { email: p.email, name: p.name || '', exp: p.exp || 0 };
+    if (!fresh()) { forget(); return false; }
+    try { localStorage.setItem('dl_cred', cred); } catch (e) {}
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(forget, who.exp * 1000 - Date.now() - 60 * 1000);
+    showUser();
+    return true;
+  }
+  function forget() {
+    credential = null; who = null;
+    clearTimeout(expiryTimer);
+    try { localStorage.removeItem('dl_cred'); } catch (e) {}
+    showUser();
+  }
+
+  /* Top bar: the signed-in email beside Privacy (a round initial on a
+     phone), opening to Sign out. Hidden when nobody is signed in. */
+  var navUser = document.querySelector('.nav-user');
+  function showUser() {
+    if (!navUser) return;
+    var on = fresh();
+    navUser.hidden = !on;
+    navUser.classList.remove('open');
+    if (!on) return;
+    navUser.querySelector('.nav-user-email').textContent = who.email;
+    navUser.querySelector('.nav-user-initial').textContent = who.email.charAt(0).toUpperCase();
+    navUser.querySelector('.nav-user-btn').title = 'Signed in as ' + who.email;
+    navUser.querySelector('.nav-user-full').textContent = who.email;
+  }
+  if (navUser) {
+    navUser.querySelector('.nav-user-btn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      navUser.classList.toggle('open');
+    });
+    navUser.querySelector('[data-signout]').addEventListener('click', function (e) {
+      e.preventDefault();
+      forget();
+      if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+    });
+    document.addEventListener('click', function () { navUser.classList.remove('open'); });
+  }
+  try { var saved = localStorage.getItem('dl_cred'); if (saved) remember(saved); } catch (e) {}
 
   function build() {
     overlay = el('<div class="apkm-overlay"><div class="apkm dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title"></div></div>');
@@ -103,10 +153,7 @@
   }
 
   function onCredential(resp) {
-    var p = payloadOf(resp.credential);
-    if (!p || !p.email) return signIn('Sign-in did not complete. Please try again.');
-    credential = resp.credential;
-    who = { email: p.email, name: p.name || '', exp: p.exp || 0 };
+    if (!remember(resp.credential)) return signIn('Sign-in did not complete. Please try again.');
     if (overlay && overlay.classList.contains('open')) details();
   }
 
@@ -129,7 +176,7 @@
     );
     body.querySelector('[data-switch]').addEventListener('click', function (e) {
       e.preventDefault();
-      credential = null; who = null;
+      forget();
       if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
       signIn();
     });
@@ -163,7 +210,7 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res.ok) return ready(res);
-        if (res.signIn) { credential = null; who = null; return signIn(res.error); }
+        if (res.signIn) { forget(); return signIn(res.error); }
         details(res.error || 'Something went wrong. Please try again.');
       })
       .catch(function () { details('Could not reach the download server. Check your internet connection and try again.'); });
