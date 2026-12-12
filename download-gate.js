@@ -216,13 +216,12 @@
       .catch(function () { details('Could not reach the download server. Check your internet connection and try again.'); });
   }
 
-  /* Drive answers a plain download link for a program this big with its
-     "Google Drive can't scan this file for viruses" page; its "Download
-     anyway" button only opens the same link again with confirm=t. Asking
-     for that straight away starts the download. The file stays private,
-     shared with this one account for 24 hours, exactly as before. If Drive
-     ever stops honouring it, the visitor sees that page again -- nothing
-     worse -- so a link we cannot read is handed on as it came. */
+  /* Drive's own download address, opened as the signed-in account
+     (authuser), so a browser with several Google accounts picks the one
+     the file is shared with. Drive still shows its "can't scan this file
+     for viruses" page for a program: its Download anyway button carries a
+     one-time code made when that page loads, so confirm=t alone no longer
+     skips it. A link we cannot read is handed on as it came. */
   function directLink(url, email) {
     var m = /[?&]id=([\w-]+)/.exec(url) || /\/d\/([\w-]+)/.exec(url);
     if (!m) return url;
@@ -287,6 +286,11 @@
         var s = body.querySelector('.apkm-steps');
         s.classList.remove('nudge'); void s.offsetWidth; s.classList.add('nudge');
       });
+    } else {
+      // "Save link as" saves Drive's warning page, not the program, as
+      // "download.html": the link is for clicking only. Phones keep the
+      // hold menu, which the APK steps above rely on.
+      link.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     }
     link.focus();
   }
